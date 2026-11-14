@@ -34,7 +34,7 @@ class CompleteExpiredReadyOrders implements ShouldQueue
         }
 
         DB::transaction(function () use ($orderIds): void {
-            Order::whereIn('id', $orderIds)->update(['status' => OrderStatus::Completed, 'completed_at' => now()]);
+            Order::whereIn('id', $orderIds)->update(['status' => OrderStatus::Completed, 'completed_at' => now(), 'notification_email' => null]);
             PushSubscription::whereIn('order_id', $orderIds)->delete();
         });
 

@@ -80,6 +80,9 @@
                 <img src="{{ asset('assets/mryav_logo.png') }}" alt="MRY AV" class="h-8 w-auto">
             </flux:link>
         </flux:text>
+        <flux:text size="sm" variant="subtle" class="mt-1">
+            <flux:link href="{{ route('privacy') }}" variant="subtle">{{ __('Privacy policy') }}</flux:link>
+        </flux:text>
     </flux:footer>
 
     @livewireScripts

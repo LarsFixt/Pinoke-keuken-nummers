@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::livewire('/', 'pages::display')->name('home');
 Route::livewire('/track', 'pages::track')->name('track');
+Route::view('/privacy', 'privacy')->name('privacy');
 
 // Route::view('dashboard', 'dashboard')
 //     ->middleware(['auth', 'verified'])

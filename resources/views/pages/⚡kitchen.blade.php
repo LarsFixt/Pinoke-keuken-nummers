@@ -6,7 +6,6 @@ use App\Events\OrdersUpdated;
 use App\Models\KitchenTicket;
 use App\Models\Order;
 use App\Models\PushSubscription;
-use App\Notifications\OrderReadyNotification;
 use App\OrderStatus;
 use App\Services\PiStatus;
 use Flux\Flux;
@@ -111,7 +110,7 @@ new class extends Component {
 
         foreach ($orders as $order) {
             $order->update(['status' => OrderStatus::Ready]);
-            $order->notify(new OrderReadyNotification($order));
+            $order->sendReadyNotifications();
         }
 
         if ($orders->isNotEmpty()) {
@@ -148,7 +147,7 @@ new class extends Component {
         $orderIds = Order::ready()->pluck('id');
 
         DB::transaction(function () use ($orderIds): void {
-            Order::whereIn('id', $orderIds)->update(['status' => OrderStatus::Completed, 'completed_at' => now()]);
+            Order::whereIn('id', $orderIds)->update(['status' => OrderStatus::Completed, 'completed_at' => now(), 'notification_email' => null]);
             PushSubscription::whereIn('order_id', $orderIds)->delete();
         });
 
@@ -216,7 +215,7 @@ new class extends Component {
         $order->save();
 
         broadcast(new OrderReady($order))->toOthers();
-        $order->notify(new OrderReadyNotification($order));
+        $order->sendReadyNotifications();
     }
 };
 ?>

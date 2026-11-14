@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Jobs\SendOrderReadyEmail;
+use App\Notifications\OrderReadyNotification;
 use App\OrderStatus;
 use Carbon\CarbonInterface;
 use Database\Factories\OrderFactory;
@@ -25,6 +27,11 @@ class Order extends Model
     protected $fillable = ['number', 'status', 'ordered_at', 'is_shown_in_preparation'];
 
     /**
+     * The guest's email address must never reach the public broadcast channel or any other serialized output.
+     */
+    protected $hidden = ['notification_email'];
+
+    /**
      * Cast the status attribute to an OrderStatus enum instance.
      */
     protected $casts = [
@@ -33,6 +40,7 @@ class Order extends Model
         'ordered_at' => 'datetime',
         'ready_at' => 'datetime',
         'completed_at' => 'datetime',
+        'notification_email' => 'encrypted',
     ];
 
     /**
@@ -49,6 +57,7 @@ class Order extends Model
 
             if ($order->status === OrderStatus::Completed) {
                 $order->completed_at = now();
+                $order->notification_email = null;
 
                 return;
             }
@@ -76,7 +85,7 @@ class Order extends Model
 
         self::matchingNumber($number)
             ->where('status', '!=', OrderStatus::Completed)
-            ->update(['status' => OrderStatus::Completed, 'completed_at' => now()]);
+            ->update(['status' => OrderStatus::Completed, 'completed_at' => now(), 'notification_email' => null]);
 
         return new Order(['number' => $number]);
     }
@@ -176,6 +185,26 @@ class Order extends Model
     public function markCompleted(): void
     {
         $this->update(['status' => OrderStatus::Completed]);
+    }
+
+    /**
+     * Let the guests who follow this order know it is ready: web push right away, email through the queue.
+     */
+    public function sendReadyNotifications(): void
+    {
+        $this->notify(new OrderReadyNotification($this));
+
+        if ($this->notification_email) {
+            SendOrderReadyEmail::dispatch($this);
+        }
+    }
+
+    /**
+     * Remove the guest's email address. It is only kept until the ready message has been sent.
+     */
+    public function forgetNotificationEmail(): void
+    {
+        $this->forceFill(['notification_email' => null])->saveQuietly();
     }
 
     /**

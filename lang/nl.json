@@ -247,5 +247,16 @@
     ":items items per day": ":items items per dag",
     "The category decides how a product is grouped in the charts, the device when it needs to be switched on.": "De categorie bepaalt hoe een product in de grafieken gegroepeerd wordt, het apparaat wanneer het aan moet.",
     "7 days": "7 dagen",
-    "30 days": "30 dagen"
+    "30 days": "30 dagen",
+    "Your order :number is ready!": "Je bestelling :number is klaar!",
+    "We removed your email address right after sending this message.": "We hebben je e-mailadres direct na het versturen van dit bericht verwijderd.",
+    "Privacy policy": "Privacyverklaring",
+    "Too many attempts. Please try again later.": "Te veel pogingen. Probeer het later opnieuw.",
+    "We will email you as soon as your order is ready.": "We mailen je zodra je bestelling klaarstaat.",
+    "Remove": "Verwijderen",
+    "Rather get an email?": "Liever een e-mail?",
+    "your@email.com": "jouw@email.nl",
+    "Email address": "E-mailadres",
+    "Notify me": "Mail mij",
+    "We delete your email address right after sending the message.": "We verwijderen je e-mailadres direct na het versturen."
 }

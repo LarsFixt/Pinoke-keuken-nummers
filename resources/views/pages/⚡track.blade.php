@@ -3,6 +3,7 @@
 use App\Models\Order;
 use App\NotificationTiming;
 use App\OrderStatus;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Layout;
@@ -22,6 +23,17 @@ new #[Layout('layouts::guest')] class extends Component {
     public bool $orderReceived = false;
 
     public string $kitchenStatus = '';
+
+    /**
+     * The address typed in the email form. It is cleared as soon as it is stored on the order.
+     */
+    public string $notificationEmail = '';
+
+    /**
+     * True when this visit asked for an email. The address itself is never sent back to the browser.
+     */
+    #[Locked]
+    public bool $emailSubscribed = false;
 
     /**
      * The feedback this visit is filling in, so later answers update the same record.
@@ -93,8 +105,54 @@ new #[Layout('layouts::guest')] class extends Component {
         }
     }
 
+    /**
+     * Store the guest's email address on the order, so they get an email when it is ready.
+     */
+    public function subscribeToEmail(): void
+    {
+        if ($this->currentNumber === '' || $this->orderReady) {
+            return;
+        }
+
+        $this->validate(['notificationEmail' => ['required', 'string', 'email', 'max:254']]);
+
+        $rateLimitKey = 'order-email:'.request()->ip();
+
+        if (RateLimiter::tooManyAttempts($rateLimitKey, 5)) {
+            $this->addError('notificationEmail', __('Too many attempts. Please try again later.'));
+
+            return;
+        }
+
+        RateLimiter::hit($rateLimitKey, 3600);
+
+        $order = Order::currentWithNumber($this->currentNumber)->first();
+
+        if (! $order) {
+            return;
+        }
+
+        $order->forceFill(['notification_email' => $this->notificationEmail])->save();
+
+        $this->notificationEmail = '';
+        $this->emailSubscribed = true;
+    }
+
+    /**
+     * Remove the guest's email address from the order again.
+     */
+    public function forgetEmail(): void
+    {
+        if ($this->emailSubscribed && $this->currentNumber !== '') {
+            Order::currentWithNumber($this->currentNumber)->first()?->forgetNotificationEmail();
+        }
+
+        $this->emailSubscribed = false;
+    }
+
     public function stopTracking(): void
     {
+        $this->forgetEmail();
         $this->currentNumber = '';
         $this->orderReady = false;
         $this->orderReceived = false;
@@ -601,6 +659,34 @@ new #[Layout('layouts::guest')] class extends Component {
                     <flux:button wire:click="stopTracking" data-umami-event="track-cancel" class="mt-2 w-full sm:mt-4" size="sm">
                         {{ __('Cancel') }}
                     </flux:button>
+                </flux:card>
+
+                <flux:card wire:key="track-email" class="mt-3 px-4! py-4! text-left sm:mt-4">
+                    @if ($emailSubscribed)
+                        <div class="flex items-center gap-3">
+                            <flux:icon.envelope class="size-6 shrink-0 text-green-500" />
+                            <flux:text class="flex-1">{{ __('We will email you as soon as your order is ready.') }}</flux:text>
+                            <flux:button wire:click="forgetEmail" data-umami-event="email-remove" size="sm" variant="ghost">
+                                {{ __('Remove') }}
+                            </flux:button>
+                        </div>
+                    @else
+                        <form wire:submit="subscribeToEmail" class="flex flex-col gap-2">
+                            <flux:heading>{{ __('Rather get an email?') }}</flux:heading>
+                            <div class="flex gap-2">
+                                <flux:input wire:model="notificationEmail" type="email" autocomplete="email"
+                                    :placeholder="__('your@email.com')" :aria-label="__('Email address')" class="flex-1" />
+                                <flux:button type="submit" variant="primary" icon="envelope" data-umami-event="email-subscribe">
+                                    {{ __('Notify me') }}
+                                </flux:button>
+                            </div>
+                            <flux:error name="notificationEmail" />
+                            <flux:text size="sm">
+                                {{ __('We delete your email address right after sending the message.') }}
+                                <flux:link href="{{ route('privacy') }}">{{ __('Privacy policy') }}</flux:link>
+                            </flux:text>
+                        </form>
+                    @endif
                 </flux:card>
 
                 <div x-cloak x-show="notificationMode === 'permission-needed'" class="mt-3 sm:mt-4">
