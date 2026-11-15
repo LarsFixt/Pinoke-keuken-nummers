@@ -36,7 +36,9 @@ class SendOrderReadyEmail implements ShouldQueue
             return;
         }
 
-        Mail::to($email)->send(new OrderReadyMail($this->order));
+        Mail::to($email)
+            ->locale($this->order->notification_locale ?? config('app.locale'))
+            ->send(new OrderReadyMail($this->order));
 
         $this->order->forgetNotificationEmail();
     }

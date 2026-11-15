@@ -132,7 +132,7 @@ new #[Layout('layouts::guest')] class extends Component {
             return;
         }
 
-        $order->forceFill(['notification_email' => $this->notificationEmail])->save();
+        $order->forceFill(['notification_email' => $this->notificationEmail, 'notification_locale' => app()->getLocale()])->save();
 
         $this->notificationEmail = '';
         $this->emailSubscribed = true;

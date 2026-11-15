@@ -137,3 +137,24 @@ it('shows the privacy policy in the language of the browser', function (string $
     ['nl', 'Privacyverklaring'],
     ['en', 'Privacy policy'],
 ]);
+
+it('renders the ready email with the order number, privacy link and powered by footer', function () {
+    $order = Order::factory()->create(['number' => '0042']);
+
+    (new OrderReadyMail($order))
+        ->assertSeeInHtml('0042')
+        ->assertSeeInHtml(route('privacy'))
+        ->assertSeeInHtml('assets/mail/pinoke-logo.png')
+        ->assertSeeInHtml('Powered by')
+        ->assertSeeInText('0042');
+});
+
+it('sends the ready email in the language the guest used on the track page', function () {
+    Mail::fake();
+    $order = Order::factory()->create(['number' => '42']);
+    $order->forceFill(['notification_email' => 'guest@example.com', 'notification_locale' => 'en'])->save();
+
+    (new SendOrderReadyEmail($order))->handle();
+
+    Mail::assertSent(OrderReadyMail::class, fn (OrderReadyMail $mail): bool => $mail->locale === 'en');
+});

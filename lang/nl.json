@@ -249,7 +249,6 @@
     "7 days": "7 dagen",
     "30 days": "30 dagen",
     "Your order :number is ready!": "Je bestelling :number is klaar!",
-    "We removed your email address right after sending this message.": "We hebben je e-mailadres direct na het versturen van dit bericht verwijderd.",
     "Privacy policy": "Privacyverklaring",
     "Too many attempts. Please try again later.": "Te veel pogingen. Probeer het later opnieuw.",
     "We will email you as soon as your order is ready.": "We mailen je zodra je bestelling klaarstaat.",
@@ -258,5 +257,9 @@
     "your@email.com": "jouw@email.nl",
     "Email address": "E-mailadres",
     "Notify me": "Mail mij",
-    "We delete your email address right after sending the message.": "We verwijderen je e-mailadres direct na het versturen."
+    "We delete your email address right after sending the message.": "We verwijderen je e-mailadres direct na het versturen.",
+    "Your order number": "Je bestelnummer",
+    "Come pick up your food at the kitchen. Enjoy your meal!": "Kom je eten ophalen bij de keuken. Eet smakelijk!",
+    "View your order": "Bekijk je bestelling",
+    "You get this email because you asked for it on the order tracker. We removed your email address right after sending this message, so you will not hear from us again.": "Je krijgt deze e-mail omdat je erom hebt gevraagd op de bestellingvolger. We hebben je e-mailadres direct na het versturen verwijderd, dus je hoort verder niets meer van ons."
 }
