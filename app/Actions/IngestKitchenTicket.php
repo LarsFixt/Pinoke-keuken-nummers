@@ -9,20 +9,21 @@ use App\Models\KitchenTicket;
 use App\Models\Order;
 use App\OrderStatus;
 use App\Services\PiStatus;
-use Carbon\CarbonInterface;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\UniqueConstraintViolationException;
-use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 
 /**
  * Stores a ticket captured by the bridge and puts its order "in preparation".
+ *
+ * @phpstan-type TicketPayload array{id: string, ticket_number?: ?string, ticket_number_confidence?: ?float, register?: ?int, register_name?: ?string, station?: ?string, printed_at?: ?string, captured_at?: ?string, items: list<array{qty: int, name: string, notes: list<string>}>, raw_text?: ?string, ocr_confidence?: ?float, warnings: list<string>}
  */
 class IngestKitchenTicket
 {
     public function __construct(private PiStatus $piStatus, private RecordTicketItems $recordTicketItems) {}
 
     /**
-     * @param  array{id: string, ticket_number?: ?string, ticket_number_confidence?: ?float, register?: ?int, register_name?: ?string, station?: ?string, printed_at?: ?string, captured_at?: ?string, items: list<array{qty: int, name: string, notes: list<string>}>, raw_text?: ?string, ocr_confidence?: ?float, warnings: list<string>}  $payload
+     * @param  TicketPayload  $payload
      * @return array{ticket: KitchenTicket, duplicate: bool}
      */
     public function handle(array $payload): array
@@ -46,7 +47,7 @@ class IngestKitchenTicket
     }
 
     /**
-     * @param  array<string, mixed>  $payload
+     * @param  TicketPayload  $payload
      */
     private function store(array $payload): KitchenTicket
     {
@@ -61,7 +62,7 @@ class IngestKitchenTicket
             // The ticket is the source of truth for how the number is written.
             $order->number = $ticketNumber;
             // The capture time comes from the bridge's clock; the printed time is read by OCR and can be misread.
-            $order->ordered_at ??= $capturedAt ?? $printedAt ?? now();
+            $order->ordered_at ??= $capturedAt ?? $printedAt ?? CarbonImmutable::now();
 
             $isStarting = ! $order->exists || ! $order->kitchenTickets()->exists();
 
@@ -103,8 +104,8 @@ class IngestKitchenTicket
     /**
      * The bridge sends local times with an offset; convert them so they are not stored as if they were UTC.
      */
-    private function toAppTime(?string $time): ?CarbonInterface
+    private function toAppTime(?string $time): ?CarbonImmutable
     {
-        return $time === null ? null : Date::parse($time)->setTimezone(config('app.timezone'));
+        return $time === null ? null : CarbonImmutable::parse($time)->setTimezone(config('app.timezone'));
     }
 }

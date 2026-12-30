@@ -13,6 +13,8 @@ use Illuminate\Http\Request;
 
 /**
  * Receives tickets from the ticket bridge Pi. Requests are signed, see VerifyTicketBridgeSignature.
+ *
+ * @phpstan-import-type TicketPayload from IngestKitchenTicket
  */
 class KitchenTicketController extends Controller
 {
@@ -23,7 +25,9 @@ class KitchenTicketController extends Controller
     {
         $piStatus->recordBridgeSeen();
 
-        $result = $ingest->handle($request->validated());
+        /** @var TicketPayload $payload */
+        $payload = $request->validated();
+        $result = $ingest->handle($payload);
 
         return response()->json([
             'status' => $result['duplicate'] ? 'duplicate' : 'created',

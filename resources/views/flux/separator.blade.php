@@ -6,7 +6,7 @@
     'variant' => null,
     'faint' => false,
     'text' => null,
-    'text-size' => 'text-sm',
+    'textSize' => 'text-sm',
 ])
 
 @php

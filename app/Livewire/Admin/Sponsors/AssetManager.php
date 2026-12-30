@@ -4,9 +4,12 @@ declare(strict_types=1);
 
 namespace App\Livewire\Admin\Sponsors;
 
+use App\Models\AdAsset;
 use App\Models\Sponsor;
 use App\Services\AdImageProcessor;
 use Flux\Flux;
+use Illuminate\Contracts\View\View;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\ValidationException;
@@ -47,8 +50,11 @@ class AssetManager extends Component
         ];
     }
 
+    /**
+     * @return Collection<int, AdAsset>
+     */
     #[Computed]
-    public function assets()
+    public function assets(): Collection
     {
         return $this->sponsor->adAssets()->latest()->get();
     }
@@ -149,7 +155,7 @@ class AssetManager extends Component
         ];
     }
 
-    public function render()
+    public function render(): View
     {
         return view('livewire.admin.sponsors.asset-manager');
     }

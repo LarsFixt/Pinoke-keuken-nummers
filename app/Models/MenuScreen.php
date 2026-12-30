@@ -73,7 +73,9 @@ class MenuScreen extends Model
      */
     public function listedAllergens(): array
     {
-        $listed = $this->sections->flatMap->items->flatMap(fn (MenuItem $item) => $item->allergens ?? []);
+        $listed = $this->sections
+            ->flatMap(fn (MenuSection $section) => $section->items)
+            ->flatMap(fn (MenuItem $item) => $item->allergens ?? []);
 
         return array_values(array_filter(Allergen::cases(), fn (Allergen $allergen): bool => $listed->contains($allergen)));
     }

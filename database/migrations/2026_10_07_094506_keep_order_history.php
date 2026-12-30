@@ -49,7 +49,7 @@ return new class extends Migration
         });
 
         DB::table('kitchen_tickets')->select(['id', 'order_id', 'items', 'created_at'])->lazyById()->each(function (object $ticket): void {
-            $rows = collect(json_decode($ticket->items, true) ?? [])->map(fn (array $item): array => [
+            $rows = collect((array) json_decode($ticket->items, true))->map(fn (array $item): array => [
                 'order_id' => $ticket->order_id,
                 'kitchen_ticket_id' => $ticket->id,
                 'quantity' => $item['qty'],

@@ -8,14 +8,12 @@
     },
     "dependencies": {
         "@tailwindcss/vite": "^4.3.5",
-        "autoprefixer": "^10.7.1",
         "concurrently": "^10.1.0",
         "laravel-vite-plugin": "^3.2.2",
         "tailwindcss": "^4.3.5",
         "vite": "^8.4.6"
     },
     "optionalDependencies": {
-        "@rollup/rollup-linux-x64-gnu": "4.9.5",
         "@tailwindcss/oxide-linux-x64-gnu": "^4.0.1",
         "lightningcss-linux-x64-gnu": "^1.29.1"
     },

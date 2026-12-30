@@ -84,7 +84,9 @@ class KitchenTicketParser
 
             // Text above the first item is a remark for the whole order (often a name), which is not kept.
             if ($items !== []) {
-                $items[array_key_last($items)]['notes'][] = preg_match(self::FIFTY_PIECES_PATTERN, $line) ? '50st' : $line;
+                $lastItem = array_pop($items);
+                $lastItem['notes'][] = preg_match(self::FIFTY_PIECES_PATTERN, $line) ? '50st' : $line;
+                $items[] = $lastItem;
             }
         }
 

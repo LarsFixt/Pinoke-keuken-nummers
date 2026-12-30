@@ -95,9 +95,10 @@ class DemoDisplayOrders extends Command
      */
     private function fakeTicket(string $ticketNumber): array
     {
-        $items = collect(fake()->randomElements(self::MENU, random_int(1, 3)))
-            ->map(fn (string $name): array => ['qty' => random_int(1, 3), 'name' => $name, 'notes' => []])
-            ->all();
+        $items = array_map(
+            fn (string $name): array => ['qty' => random_int(1, 3), 'name' => $name, 'notes' => []],
+            array_values(fake()->randomElements(self::MENU, random_int(1, 3))),
+        );
 
         return [
             'id' => self::EXTERNAL_ID_PREFIX.bin2hex(random_bytes(8)),

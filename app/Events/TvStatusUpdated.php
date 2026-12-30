@@ -13,13 +13,11 @@ class TvStatusUpdated implements ShouldBroadcastNow
 {
     use Dispatchable, InteractsWithSockets, SerializesModels;
 
-    public $status;
+    public function __construct(public string $status) {}
 
-    public function __construct(string $status)
-    {
-        $this->status = $status;
-    }
-
+    /**
+     * @return list<Channel>
+     */
     public function broadcastOn(): array
     {
         return [new Channel('kiosk-control')];
