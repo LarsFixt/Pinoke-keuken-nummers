@@ -19,7 +19,7 @@ it('requires authentication to view kitchen screen', function () {
 });
 
 it('requires admin role to view kitchen screen', function () {
-    $user = User::factory()->create(['is_admin' => false]);
+    $user = User::factory()->create();
 
     $this->actingAs($user)
         ->get(route('dashboard'))
@@ -27,7 +27,7 @@ it('requires admin role to view kitchen screen', function () {
 });
 
 it('allows admin users to view the kitchen screen', function () {
-    $user = User::factory()->create(['is_admin' => true]);
+    $user = User::factory()->admin()->create();
 
     $this->actingAs($user)
         ->get(route('dashboard'))
@@ -39,7 +39,7 @@ it('allows anyone to view the public display screen', function () {
 });
 
 it('redirects admin users from public display to dashboard', function () {
-    $user = User::factory()->create(['is_admin' => true]);
+    $user = User::factory()->admin()->create();
 
     $this->actingAs($user)
         ->get(route('home'))
@@ -47,7 +47,7 @@ it('redirects admin users from public display to dashboard', function () {
 });
 
 it('allows non-admin authenticated users to stay on public display', function () {
-    $user = User::factory()->create(['is_admin' => false]);
+    $user = User::factory()->create();
 
     $this->actingAs($user)
         ->get(route('home'))
@@ -82,7 +82,7 @@ it('shows empty state and sponsor overview when no orders are ready', function (
 it('can call an order from the kitchen', function () {
     Event::fake([OrderReady::class]);
 
-    $user = User::factory()->create(['is_admin' => true]);
+    $user = User::factory()->admin()->create();
 
     Livewire::actingAs($user)
         ->test('pages::kitchen')
@@ -99,7 +99,7 @@ it('can call an order from the kitchen', function () {
 it('can call a four-digit order from the kitchen', function () {
     Event::fake([OrderReady::class]);
 
-    $user = User::factory()->create(['is_admin' => true]);
+    $user = User::factory()->admin()->create();
 
     Livewire::actingAs($user)
         ->test('pages::kitchen')
@@ -116,7 +116,7 @@ it('can call a four-digit order from the kitchen', function () {
 it('can call an order number with leading zero from the kitchen', function () {
     Event::fake([OrderReady::class]);
 
-    $user = User::factory()->create(['is_admin' => true]);
+    $user = User::factory()->admin()->create();
 
     Livewire::actingAs($user)
         ->test('pages::kitchen')
@@ -133,7 +133,7 @@ it('can call an order number with leading zero from the kitchen', function () {
 it('cannot call order number zero from the kitchen', function () {
     Event::fake([OrderReady::class]);
 
-    $user = User::factory()->create(['is_admin' => true]);
+    $user = User::factory()->admin()->create();
 
     Livewire::actingAs($user)
         ->test('pages::kitchen')
@@ -150,7 +150,7 @@ it('cannot call order number zero from the kitchen', function () {
 it('can complete an order from the kitchen', function () {
     Event::fake([OrderCompleted::class]);
 
-    $user = User::factory()->create(['is_admin' => true]);
+    $user = User::factory()->admin()->create();
     $order = Order::factory()->create(['number' => '42', 'status' => OrderStatus::Ready]);
 
     Livewire::actingAs($user)
@@ -168,7 +168,7 @@ it('can complete an order from the kitchen', function () {
 it('can reactivate a completed order from the kitchen', function () {
     Event::fake([OrderReady::class]);
 
-    $user = User::factory()->create(['is_admin' => true]);
+    $user = User::factory()->admin()->create();
     $order = Order::factory()->create(['number' => '55', 'status' => OrderStatus::Completed]);
 
     Livewire::actingAs($user)
@@ -186,7 +186,7 @@ it('can reactivate a completed order from the kitchen', function () {
 it('does not reactivate an order that is still ready', function () {
     Event::fake([OrderReady::class]);
 
-    $user = User::factory()->create(['is_admin' => true]);
+    $user = User::factory()->admin()->create();
     $order = Order::factory()->create(['number' => '66', 'status' => OrderStatus::Ready]);
 
     Livewire::actingAs($user)
@@ -204,7 +204,7 @@ it('does not reactivate an order that is still ready', function () {
 it('does not complete an order that is not ready', function () {
     Event::fake([OrderCompleted::class]);
 
-    $user = User::factory()->create(['is_admin' => true]);
+    $user = User::factory()->admin()->create();
     $order = Order::factory()->create(['number' => '77', 'status' => OrderStatus::Pending]);
 
     Livewire::actingAs($user)
@@ -220,7 +220,7 @@ it('does not complete an order that is not ready', function () {
 });
 
 it('shows push indicator for ready orders with a push subscription', function () {
-    $user = User::factory()->create(['is_admin' => true]);
+    $user = User::factory()->admin()->create();
     $order = Order::factory()->create(['number' => '8888', 'status' => OrderStatus::Ready]);
 
     $order->pushSubscriptions()->create([
@@ -236,7 +236,7 @@ it('shows push indicator for ready orders with a push subscription', function ()
 });
 
 it('hides push indicator when ready orders have no push subscriptions', function () {
-    $user = User::factory()->create(['is_admin' => true]);
+    $user = User::factory()->admin()->create();
     Order::factory()->create(['number' => '7777', 'status' => OrderStatus::Ready]);
 
     Livewire::actingAs($user)
@@ -259,7 +259,7 @@ it('calls a ticketed order from the kitchen when it is ready', function () {
     $order = Order::factory()->create(['number' => '0317', 'status' => OrderStatus::Pending]);
     KitchenTicket::factory()->for($order)->create();
 
-    Livewire::actingAs(User::factory()->create(['is_admin' => true]))
+    Livewire::actingAs(User::factory()->admin()->create())
         ->test('pages::kitchen')
         ->assertSee('Br. Kroket')
         ->call('markReady', $order->id);
@@ -272,7 +272,7 @@ it('calls the ticketed order when the kitchen types the number without leading z
     Event::fake([OrderReady::class]);
     $order = Order::factory()->create(['number' => '0317', 'status' => OrderStatus::Pending]);
 
-    Livewire::actingAs(User::factory()->create(['is_admin' => true]))
+    Livewire::actingAs(User::factory()->admin()->create())
         ->test('pages::kitchen')
         ->call('callOrder', '317');
 
@@ -282,7 +282,7 @@ it('calls the ticketed order when the kitchen types the number without leading z
 });
 
 it('does not call an order number made of only zeros', function () {
-    Livewire::actingAs(User::factory()->create(['is_admin' => true]))
+    Livewire::actingAs(User::factory()->admin()->create())
         ->test('pages::kitchen')
         ->call('callOrder', '00');
 
@@ -292,7 +292,7 @@ it('does not call an order number made of only zeros', function () {
 it('lets the kitchen dismiss a ticket whose number could not be read', function () {
     $ticket = KitchenTicket::factory()->withoutNumber()->create();
 
-    Livewire::actingAs(User::factory()->create(['is_admin' => true]))
+    Livewire::actingAs(User::factory()->admin()->create())
         ->test('pages::kitchen')
         ->assertSee(__('Needs a look'))
         ->call('dismissTicket', $ticket->id)
@@ -302,13 +302,13 @@ it('lets the kitchen dismiss a ticket whose number could not be read', function 
 it('warns the kitchen when the ticket reader has gone quiet', function () {
     cache()->forever(PiStatus::BRIDGE_LAST_SEEN_KEY, now()->subMinutes(5)->getTimestamp());
 
-    Livewire::actingAs(User::factory()->create(['is_admin' => true]))
+    Livewire::actingAs(User::factory()->admin()->create())
         ->test('pages::kitchen')
         ->assertSee(__('Ticket reader offline'));
 });
 
 it('hides the numpad by default because tickets come in through the ticket reader', function () {
-    Livewire::actingAs(User::factory()->create(['is_admin' => true]))
+    Livewire::actingAs(User::factory()->admin()->create())
         ->test('pages::kitchen')
         ->assertSet('isNumpadVisible', false)
         ->assertDontSeeHtml('$wire.callOrder(currentNumber)')
@@ -319,7 +319,7 @@ it('hides the numpad by default because tickets come in through the ticket reade
 it('shows the numpad straight away when the ticket reader has gone quiet', function () {
     cache()->forever(PiStatus::BRIDGE_LAST_SEEN_KEY, now()->subMinutes(5)->getTimestamp());
 
-    Livewire::actingAs(User::factory()->create(['is_admin' => true]))
+    Livewire::actingAs(User::factory()->admin()->create())
         ->test('pages::kitchen')
         ->assertSet('isNumpadVisible', true);
 });
@@ -328,7 +328,7 @@ it('shows the local order time on the kitchen order cards', function () {
     $order = Order::factory()->create(['number' => '0317', 'status' => OrderStatus::Pending, 'ordered_at' => '2026-10-02 16:01:00']);
     KitchenTicket::factory()->for($order)->create();
 
-    Livewire::actingAs(User::factory()->create(['is_admin' => true]))
+    Livewire::actingAs(User::factory()->admin()->create())
         ->test('pages::kitchen')
         ->assertSeeInOrder(['0317', '18:01']);
 });
@@ -336,7 +336,7 @@ it('shows the local order time on the kitchen order cards', function () {
 it('tells the kitchen that new tickets are not shown while the display is off', function () {
     cache()->put(PiStatus::KIOSK_TV_STATUS_KEY, 'off');
 
-    Livewire::actingAs(User::factory()->create(['is_admin' => true]))
+    Livewire::actingAs(User::factory()->admin()->create())
         ->test('pages::kitchen')
         ->assertSee(__('Display off'));
 });
@@ -357,14 +357,14 @@ it('forbids a non-admin from calling kitchen actions with a snapshot of the kitc
     $order = Order::factory()->create(['number' => '0317', 'status' => OrderStatus::Pending]);
     KitchenTicket::factory()->for($order)->create();
 
-    $html = $this->actingAs(User::factory()->create(['is_admin' => true]))
+    $html = $this->actingAs(User::factory()->admin()->create())
         ->get(route('dashboard'))
         ->assertOk()
         ->getContent();
     preg_match('/wire:snapshot="([^"]+)"[^>]*wire:name="pages::kitchen"/', $html, $match);
     $snapshot = html_entity_decode($match[1]);
 
-    $this->actingAs(User::factory()->create(['is_admin' => false]))
+    $this->actingAs(User::factory()->create())
         ->withHeader('X-Livewire', 'true')
         ->postJson(app('livewire')->getUpdateUri(), ['components' => [[
             'snapshot' => $snapshot,
@@ -381,7 +381,7 @@ it('calls every order in preparation at once and announces it with one broadcast
     $orders = Order::factory()->count(3)->has(KitchenTicket::factory(), 'kitchenTickets')
         ->create(['status' => OrderStatus::Pending]);
 
-    Livewire::actingAs(User::factory()->create(['is_admin' => true]))
+    Livewire::actingAs(User::factory()->admin()->create())
         ->test('pages::kitchen')
         ->call('markAllReady');
 
@@ -395,7 +395,7 @@ it('deletes every order in preparation with its tickets without touching ready o
     Order::factory()->count(2)->has(KitchenTicket::factory(), 'kitchenTickets')->create(['status' => OrderStatus::Pending]);
     $ready = Order::factory()->create(['status' => OrderStatus::Ready]);
 
-    Livewire::actingAs(User::factory()->create(['is_admin' => true]))
+    Livewire::actingAs(User::factory()->admin()->create())
         ->test('pages::kitchen')
         ->call('deleteAllInPreparation')
         ->assertDontSee(__('Needs a look'));
@@ -410,7 +410,7 @@ it('marks every ready order as picked up and keeps them available to re-add', fu
     $ready = Order::factory()->count(2)->create(['status' => OrderStatus::Ready]);
     $preparing = Order::factory()->has(KitchenTicket::factory(), 'kitchenTickets')->create(['status' => OrderStatus::Pending]);
 
-    Livewire::actingAs(User::factory()->create(['is_admin' => true]))
+    Livewire::actingAs(User::factory()->admin()->create())
         ->test('pages::kitchen')
         ->call('completeAllReady')
         ->assertSee(__('Recently completed'));
@@ -423,7 +423,7 @@ it('marks every ready order as picked up and keeps them available to re-add', fu
 it('dismisses all tickets whose number could not be read', function () {
     KitchenTicket::factory()->count(2)->withoutNumber()->create();
 
-    Livewire::actingAs(User::factory()->create(['is_admin' => true]))
+    Livewire::actingAs(User::factory()->admin()->create())
         ->test('pages::kitchen')
         ->call('dismissAllTickets')
         ->assertDontSee(__('Needs a look'));
@@ -434,7 +434,7 @@ it('dismisses all tickets whose number could not be read', function () {
 it('calls a new order when the number was last used more than three hours ago', function () {
     Event::fake([OrderReady::class]);
 
-    $user = User::factory()->create(['is_admin' => true]);
+    $user = User::factory()->admin()->create();
     $old = Order::factory()->create(['number' => '42', 'status' => OrderStatus::Completed, 'created_at' => now()->subHours(4)]);
 
     Livewire::actingAs($user)
@@ -450,7 +450,7 @@ it('calls a new order when the number was last used more than three hours ago', 
 it('records when an order was called and picked up', function () {
     Event::fake([OrderReady::class, OrderCompleted::class]);
 
-    $user = User::factory()->create(['is_admin' => true]);
+    $user = User::factory()->admin()->create();
 
     $kitchen = Livewire::actingAs($user)->test('pages::kitchen')->call('callOrder', '42');
 
@@ -467,7 +467,7 @@ it('records when an order was called and picked up', function () {
 it('gives a re-added order a fresh time on the display', function () {
     Event::fake([OrderReady::class]);
 
-    $user = User::factory()->create(['is_admin' => true]);
+    $user = User::factory()->admin()->create();
     $order = Order::factory()->create(['status' => OrderStatus::Completed, 'ready_at' => now()->subHour()]);
 
     Livewire::actingAs($user)

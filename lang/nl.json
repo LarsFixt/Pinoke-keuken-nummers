@@ -331,5 +331,18 @@
     "Allergens not filled in": "Allergenen niet ingevuld",
     "Allergens checked": "Allergenen gecontroleerd",
     "Only switch this on when the list below is complete. Until then the screen says to ask about allergens.": "Zet dit pas aan als de lijst hieronder compleet is. Tot die tijd staat op het scherm dat gasten naar allergenen moeten vragen.",
-    "Contains": "Bevat"
+    "Contains": "Bevat",
+    "Admin": "Beheerder",
+    "Super Admin": "Hoofdbeheerder",
+    "No access": "Geen toegang",
+    "Users": "Gebruikers",
+    "Manage Users": "Gebruikers beheren",
+    "Search users...": "Zoek gebruikers...",
+    "You": "Jij",
+    "Choose which screens each user can open": "Kies welke schermen elke gebruiker kan openen",
+    "Role of :name": "Rol van :name",
+    "The role of :name is changed.": "De rol van :name is aangepast.",
+    "Handles orders, takes dishes that have run out off the menu and switches the TV on and off.": "Verwerkt bestellingen, haalt gerechten die op zijn van het menu en zet de tv aan en uit.",
+    "Also edits the menu and uses the orders, messages and feedback pages.": "Bewerkt ook het menu en gebruikt de pagina's voor bestellingen, berichten en feedback.",
+    "Also manages users and sponsors, and can restart the devices.": "Beheert ook gebruikers en sponsors, en kan de apparaten herstarten."
 }

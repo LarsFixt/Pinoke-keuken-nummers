@@ -5,6 +5,8 @@ use Livewire\Attributes\Computed;
 use Livewire\WithPagination;
 use Livewire\Component;
 use App\Models\User;
+use App\Role;
+use Flux\Flux;
 
 new #[Title('Users')] class extends Component {
     use WithPagination;
@@ -27,22 +29,27 @@ new #[Title('Users')] class extends Component {
             ->paginate(10);
     }
 
-    public function toggleAdmin(int $userId): void
+    /**
+     * Give a user another role, or no access with an empty role. Super admins cannot be made or changed here.
+     */
+    public function changeRole(int $userId, string $role): void
     {
-        if ($userId === auth()->id()) {
-            return;
-        }
-
         $user = User::findOrFail($userId);
+        $newRole = Role::tryFrom($role);
 
-        if ($user->is_super_admin) {
+        if ($user->is(auth()->user()) || $user->role === Role::SuperAdmin) {
             return;
         }
 
-        $user->is_admin = !$user->is_admin;
+        if ($role !== '' && !in_array($newRole, Role::assignable(), true)) {
+            return;
+        }
+
+        $user->role = $newRole;
         $user->save();
 
         unset($this->users);
+        Flux::toast(__('The role of :name is changed.', ['name' => $user->name]), variant: 'success');
     }
 };
 ?>
@@ -50,10 +57,17 @@ new #[Title('Users')] class extends Component {
 <div title="Users">
     <div class="flex h-full w-full flex-1 flex-col gap-4 rounded-xl">
         <flux:heading size="xl" level="1">{{ __('Manage Users') }}</flux:heading>
-        <flux:subheading size="lg" class="mb-6">{{ __('Assign admin roles to dashboard users') }}</flux:subheading>
+        <flux:subheading size="lg" class="mb-6">{{ __('Choose which screens each user can open') }}</flux:subheading>
         <flux:separator variant="subtle" />
 
         <div class="my-6 w-full space-y-6">
+            <dl class="grid gap-x-4 gap-y-1 text-sm sm:grid-cols-[auto_1fr]">
+                @foreach (App\Role::cases() as $role)
+                    <dt class="font-medium text-zinc-800 dark:text-white">{{ $role->label() }}</dt>
+                    <dd class="text-zinc-500 dark:text-zinc-400">{{ $role->description() }}</dd>
+                @endforeach
+            </dl>
+
             <div class="flex items-center gap-4">
                 <flux:input wire:model.live.debounce.300ms="search" icon="magnifying-glass"
                     :placeholder="__('Search users...')" class="max-w-md" />
@@ -70,10 +84,16 @@ new #[Title('Users')] class extends Component {
                         <div>
                             @if ($user->id === auth()->id())
                                 <flux:badge color="zinc">{{ __('You') }}</flux:badge>
-                            @elseif ($user->is_super_admin)
-                                <flux:badge color="zinc">{{ __('Super Admin') }}</flux:badge>
+                            @elseif ($user->role === App\Role::SuperAdmin)
+                                <flux:badge color="zinc">{{ $user->role->label() }}</flux:badge>
                             @else
-                                <flux:switch wire:click="toggleAdmin({{ $user->id }})" :checked="$user->is_admin" />
+                                <flux:select wire:change="changeRole({{ $user->id }}, $event.target.value)" class="min-w-40"
+                                    :aria-label="__('Role of :name', ['name' => $user->name])">
+                                    <flux:select.option value="" :selected="$user->role === null">{{ __('No access') }}</flux:select.option>
+                                    @foreach (App\Role::assignable() as $role)
+                                        <flux:select.option value="{{ $role->value }}" :selected="$user->role === $role">{{ $role->label() }}</flux:select.option>
+                                    @endforeach
+                                </flux:select>
                             @endif
                         </div>
                     </div>

@@ -11,7 +11,7 @@ test('guests are redirected to the login page', function () {
 });
 
 test('non-admin users are forbidden from the dashboard', function () {
-    $user = User::factory()->create(['is_admin' => false]);
+    $user = User::factory()->create();
     $this->actingAs($user);
 
     $response = $this->get(route('dashboard'));
@@ -19,7 +19,7 @@ test('non-admin users are forbidden from the dashboard', function () {
 });
 
 test('admin users can visit the dashboard', function () {
-    $user = User::factory()->create(['is_admin' => true]);
+    $user = User::factory()->admin()->create();
     $this->actingAs($user);
 
     $response = $this->get(route('dashboard'));

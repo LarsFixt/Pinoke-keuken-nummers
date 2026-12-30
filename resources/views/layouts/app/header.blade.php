@@ -21,12 +21,12 @@
                 wire:navigate>
                 {{ __('Dashboard') }}
             </flux:navbar.item>
-            @if (auth()->user()->is_super_admin)
+            @can(App\Permission::ManageUsers)
                 <flux:navbar.item icon="users" :href="route('users')" :current="request()->routeIs('users')"
                     wire:navigate>
                     {{ __('Users') }}
                 </flux:navbar.item>
-            @endif
+            @endcan
         </flux:navbar>
 
         <flux:spacer />
@@ -65,12 +65,12 @@
                     :current="request()->routeIs('dashboard')" wire:navigate>
                     {{ __('Dashboard') }}
                 </flux:sidebar.item>
-                @if (auth()->user()->is_super_admin)
+                @can(App\Permission::ManageUsers)
                     <flux:sidebar.item icon="users" :href="route('users')" :current="request()->routeIs('users')"
                         wire:navigate>
                         {{ __('Users') }}
                     </flux:sidebar.item>
-                @endif
+                @endcan
             </flux:sidebar.group>
         </flux:sidebar.nav>
 

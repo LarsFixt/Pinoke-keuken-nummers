@@ -14,41 +14,54 @@
         </flux:sidebar.header>
 
         <flux:sidebar.nav>
-            <flux:sidebar.item icon="home" :href="route('dashboard')" :current="request()->routeIs('dashboard')"
-                wire:navigate>
-                {{ __('Dashboard') }}
-            </flux:sidebar.item>
-            <flux:sidebar.item icon="chart-bar" :href="route('orders')" :current="request()->routeIs('orders')"
-                wire:navigate>
-                {{ __('Orders') }}
-            </flux:sidebar.item>
-            <flux:sidebar.item icon="book-open" :href="route('menu-management')"
-                :current="request()->routeIs('menu-management')" wire:navigate>
-                {{ __('Menu') }}
-            </flux:sidebar.item>
-            <flux:sidebar.item icon="tv" :href="route('tv-control')" :current="request()->routeIs('tv-control')"
-                wire:navigate>
-                {{ __('TV Control') }}
-            </flux:sidebar.item>
-            <flux:sidebar.item icon="megaphone" :href="route('messages')" :current="request()->routeIs('messages')"
-                wire:navigate>
-                {{ __('Messages') }}
-            </flux:sidebar.item>
-            <flux:sidebar.item icon="chat-bubble-left-right" :href="route('feedback')"
-                :current="request()->routeIs('feedback')" wire:navigate>
-                {{ __('Feedback') }}
-            </flux:sidebar.item>
-
-            @if (auth()->user()->is_super_admin)
+            @can(App\Permission::ManageKitchenOrders)
+                <flux:sidebar.item icon="home" :href="route('dashboard')" :current="request()->routeIs('dashboard')"
+                        wire:navigate>
+                    {{ __('Dashboard') }}
+                </flux:sidebar.item>
+            @endcan
+            @can(App\Permission::ViewOrderHistory)
+                <flux:sidebar.item icon="chart-bar" :href="route('orders')" :current="request()->routeIs('orders')"
+                        wire:navigate>
+                    {{ __('Orders') }}
+                </flux:sidebar.item>
+            @endcan
+            @can(App\Permission::ChangeMenuAvailability)
+                <flux:sidebar.item icon="book-open" :href="route('menu-management')"
+                        :current="request()->routeIs('menu-management')" wire:navigate>
+                    {{ __('Menu') }}
+                </flux:sidebar.item>
+            @endcan
+            @can(App\Permission::ControlTv)
+                <flux:sidebar.item icon="tv" :href="route('tv-control')" :current="request()->routeIs('tv-control')"
+                        wire:navigate>
+                    {{ __('TV Control') }}
+                </flux:sidebar.item>
+            @endcan
+            @can(App\Permission::ManageMessages)
+                <flux:sidebar.item icon="megaphone" :href="route('messages')" :current="request()->routeIs('messages')"
+                        wire:navigate>
+                    {{ __('Messages') }}
+                </flux:sidebar.item>
+            @endcan
+            @can(App\Permission::ViewFeedback)
+                <flux:sidebar.item icon="chat-bubble-left-right" :href="route('feedback')"
+                        :current="request()->routeIs('feedback')" wire:navigate>
+                    {{ __('Feedback') }}
+                </flux:sidebar.item>
+            @endcan
+            @can(App\Permission::ManageUsers)
                 <flux:sidebar.item icon="user-group" :href="route('users')" :current="request()->routeIs('users')"
-                    wire:navigate>
+                        wire:navigate>
                     {{ __('Users') }}
                 </flux:sidebar.item>
+            @endcan
+            @can(App\Permission::ManageSponsors)
                 <flux:sidebar.item icon="megaphone" :href="route('sponsors.index')"
-                    :current="request()->routeIs('sponsors.*')" wire:navigate>
+                        :current="request()->routeIs('sponsors.*')" wire:navigate>
                     {{ __('Sponsors') }}
                 </flux:sidebar.item>
-            @endif
+            @endcan
         </flux:sidebar.nav>
 
         <flux:spacer />

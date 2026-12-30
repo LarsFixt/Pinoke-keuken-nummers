@@ -2,14 +2,14 @@
 
 namespace App\Providers;
 
-use App\Http\Middleware\IsAdmin;
-use App\Http\Middleware\IsSuperAdmin;
+use App\Models\User;
+use App\Permission;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
-use Livewire\Livewire;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -27,10 +27,17 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->configureDefaults();
+        $this->configurePermissions();
+    }
 
-        // Livewire re-applies only "persistent" middleware to component actions, so without this
-        // the admin checks on the kitchen and other admin pages would only guard the first page load.
-        Livewire::addPersistentMiddleware([IsAdmin::class, IsSuperAdmin::class]);
+    /**
+     * Make a gate of every permission. Livewire re-applies the "can" middleware of a page to its actions.
+     */
+    protected function configurePermissions(): void
+    {
+        foreach (Permission::cases() as $permission) {
+            Gate::define($permission, fn (User $user): bool => $user->role?->allows($permission) ?? false);
+        }
     }
 
     /**
