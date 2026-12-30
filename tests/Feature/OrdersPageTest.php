@@ -15,7 +15,7 @@ use Livewire\Livewire;
 
 beforeEach(function (): void {
     CarbonImmutable::setTestNow('2026-11-10 12:00:00');
-    $this->actingAs(User::factory()->create(['is_admin' => true]));
+    $this->actingAs(User::factory()->admin()->create());
 });
 
 /**
@@ -35,7 +35,7 @@ function orderedLine(Product|string $product, int $quantity, string $capturedAt,
 }
 
 test('non-admin users are forbidden from the orders page', function (): void {
-    $this->actingAs(User::factory()->create(['is_admin' => false]));
+    $this->actingAs(User::factory()->create());
 
     $this->get(route('orders'))->assertForbidden();
 });

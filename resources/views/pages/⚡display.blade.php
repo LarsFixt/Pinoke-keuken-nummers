@@ -2,6 +2,7 @@
 
 use App\Events\OrdersUpdated;
 use App\Models\Order;
+use App\Permission;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
@@ -25,7 +26,7 @@ new #[Layout('layouts.guest')] class extends Component {
 
     public function mount(): void
     {
-        if (auth()->check() && auth()->user()->is_admin) {
+        if (auth()->user()?->can(Permission::ManageKitchenOrders)) {
             $this->redirectRoute('dashboard');
 
             return;

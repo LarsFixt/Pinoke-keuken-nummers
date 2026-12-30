@@ -96,7 +96,7 @@ it('shows the feedback overview with a summary to admins', function () {
     Feedback::factory()->create(['rating' => 2, 'notification_timing' => NotificationTiming::Missed]);
     Feedback::factory()->create(['rating' => 4, 'notification_timing' => NotificationTiming::Late, 'created_at' => now()->subDays(10)]);
 
-    Livewire::actingAs(User::factory()->create(['is_admin' => true]))
+    Livewire::actingAs(User::factory()->admin()->create())
         ->test('pages::feedback')
         ->assertSeeInOrder([__('Responses'), '2', __('Average rating'), '3.5', __('Notified in time'), '50%', __('Late or missed'), '50%'])
         ->assertSee('#0042')
@@ -106,11 +106,11 @@ it('shows the feedback overview with a summary to admins', function () {
 });
 
 it('only lets admins open the feedback overview', function () {
-    $this->actingAs(User::factory()->create(['is_admin' => false]))
+    $this->actingAs(User::factory()->create())
         ->get(route('feedback'))
         ->assertForbidden();
 
-    $this->actingAs(User::factory()->create(['is_admin' => true]))
+    $this->actingAs(User::factory()->admin()->create())
         ->get(route('feedback'))
         ->assertOk();
 });

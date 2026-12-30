@@ -6,9 +6,11 @@ use App\MenuLayout;
 use App\Models\MenuItem;
 use App\Models\MenuScreen;
 use App\Models\MenuSection;
+use App\Permission;
 use Flux\Flux;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Locked;
@@ -155,6 +157,8 @@ new #[Title('Menu')] class extends Component {
 
     public function applyDesign(string $design): void
     {
+        Gate::authorize(Permission::EditMenu);
+
         MenuScreen::query()->update(['design' => MenuDesign::from($design)]);
 
         $this->refreshMenu();
@@ -163,6 +167,8 @@ new #[Title('Menu')] class extends Component {
 
     public function createItem(int $sectionId): void
     {
+        Gate::authorize(Permission::EditMenu);
+
         $this->resetValidation();
         $this->reset('editingItemId', 'itemName', 'itemDescription', 'itemPrice', 'itemBunPrice', 'itemIsVegetarian', 'itemIsNew', 'itemAllergensKnown', 'itemAllergens');
         $this->itemSectionIds = [(string) $sectionId];
@@ -171,6 +177,8 @@ new #[Title('Menu')] class extends Component {
 
     public function editItem(int $itemId): void
     {
+        Gate::authorize(Permission::EditMenu);
+
         $item = MenuItem::with('sections')->findOrFail($itemId);
 
         $this->resetValidation();
@@ -189,6 +197,8 @@ new #[Title('Menu')] class extends Component {
 
     public function saveItem(): void
     {
+        Gate::authorize(Permission::EditMenu);
+
         $price = ['nullable', 'string', 'regex:/^\d{1,4}([.,]\d{1,2})?$/'];
 
         $this->validate([
@@ -234,6 +244,8 @@ new #[Title('Menu')] class extends Component {
 
     public function deleteItem(): void
     {
+        Gate::authorize(Permission::EditMenu);
+
         MenuItem::findOrFail($this->editingItemId)->delete();
 
         $this->showItemModal = false;
@@ -242,6 +254,8 @@ new #[Title('Menu')] class extends Component {
 
     public function sortItem(int $itemId, int $position, int $sectionId): void
     {
+        Gate::authorize(Permission::EditMenu);
+
         $section = MenuSection::findOrFail($sectionId);
         $itemIds = $section->items()->pluck('menu_items.id')->reject(fn(int $id): bool => $id === $itemId)->values()->all();
         array_splice($itemIds, $position, 0, [$itemId]);
@@ -257,6 +271,8 @@ new #[Title('Menu')] class extends Component {
 
     public function createSection(): void
     {
+        Gate::authorize(Permission::EditMenu);
+
         $this->resetValidation();
         $this->reset('editingSectionId', 'sectionName', 'sectionNote');
         $this->showSectionModal = true;
@@ -264,6 +280,8 @@ new #[Title('Menu')] class extends Component {
 
     public function editSection(int $sectionId): void
     {
+        Gate::authorize(Permission::EditMenu);
+
         $section = MenuSection::findOrFail($sectionId);
 
         $this->resetValidation();
@@ -275,6 +293,8 @@ new #[Title('Menu')] class extends Component {
 
     public function saveSection(): void
     {
+        Gate::authorize(Permission::EditMenu);
+
         $this->validate([
             'sectionName' => ['nullable', 'string', 'max:100'],
             'sectionNote' => ['nullable', 'string', 'max:255'],
@@ -301,6 +321,8 @@ new #[Title('Menu')] class extends Component {
      */
     public function deleteSection(): void
     {
+        Gate::authorize(Permission::EditMenu);
+
         $section = MenuSection::withCount('items')->findOrFail($this->editingSectionId);
 
         if ($section->items_count > 0) {
@@ -316,6 +338,8 @@ new #[Title('Menu')] class extends Component {
 
     public function moveSection(int $sectionId, int $direction): void
     {
+        Gate::authorize(Permission::EditMenu);
+
         $section = MenuSection::findOrFail($sectionId);
 
         $this->move($section->screen->sections()->get(), $sectionId, $direction);
@@ -323,6 +347,8 @@ new #[Title('Menu')] class extends Component {
 
     public function createScreen(): void
     {
+        Gate::authorize(Permission::EditMenu);
+
         $this->resetValidation();
         $this->reset('editingScreenId', 'screenName', 'screenLayout', 'screenTitle', 'screenNotice', 'screenFooter', 'screenDuration', 'screenIsInRotation');
         $this->showScreenModal = true;
@@ -330,6 +356,8 @@ new #[Title('Menu')] class extends Component {
 
     public function editScreen(): void
     {
+        Gate::authorize(Permission::EditMenu);
+
         $screen = MenuScreen::findOrFail($this->screen?->id);
 
         $this->resetValidation();
@@ -346,6 +374,8 @@ new #[Title('Menu')] class extends Component {
 
     public function saveScreen(): void
     {
+        Gate::authorize(Permission::EditMenu);
+
         $this->validate([
             'screenName' => ['required', 'string', 'max:50'],
             'screenLayout' => ['required', Rule::enum(MenuLayout::class)],
@@ -385,6 +415,8 @@ new #[Title('Menu')] class extends Component {
 
     public function moveScreen(int $direction): void
     {
+        Gate::authorize(Permission::EditMenu);
+
         if ($this->screen !== null) {
             $this->move($this->screens, $this->screen->id, $direction);
         }
@@ -395,6 +427,8 @@ new #[Title('Menu')] class extends Component {
      */
     public function deleteScreen(): void
     {
+        Gate::authorize(Permission::EditMenu);
+
         DB::transaction(function (): void {
             MenuScreen::findOrFail($this->editingScreenId)->delete();
             MenuItem::doesntHave('sections')->delete();
@@ -458,15 +492,17 @@ new #[Title('Menu')] class extends Component {
             <flux:heading size="xl" level="1">{{ __('Menu') }}</flux:heading>
             <flux:subheading size="lg">{{ __('What guests see on the menu screens') }}</flux:subheading>
         </div>
-        <flux:radio.group wire:model.live="tab" variant="segmented">
-            <flux:radio value="availability" icon="check-circle">{{ __('Availability') }}</flux:radio>
-            <flux:radio value="edit" icon="pencil-square">{{ __('Edit menu') }}</flux:radio>
-        </flux:radio.group>
+        @can(Permission::EditMenu)
+            <flux:radio.group wire:model.live="tab" variant="segmented">
+                <flux:radio value="availability" icon="check-circle">{{ __('Availability') }}</flux:radio>
+                <flux:radio value="edit" icon="pencil-square">{{ __('Edit menu') }}</flux:radio>
+            </flux:radio.group>
+        @endcan
     </div>
 
     <flux:separator variant="subtle" />
 
-    @if ($tab !== 'edit')
+    @if ($tab !== 'edit' || auth()->user()->cannot(Permission::EditMenu))
         <div class="flex flex-col gap-6" data-test="availability">
             <flux:input wire:model.live.debounce.200ms="search" icon="magnifying-glass" clearable :placeholder="__('Search a dish')" />
 
@@ -638,86 +674,88 @@ new #[Title('Menu')] class extends Component {
         </div>
     @endif
 
-    <flux:modal wire:model.self="showItemModal" flyout class="md:w-120">
-        <form wire:submit="saveItem" class="flex flex-col gap-5">
-            <flux:heading size="lg">{{ $editingItemId ? __('Edit dish') : __('Add dish') }}</flux:heading>
-            <flux:input wire:model="itemName" :label="__('Name')" maxlength="100" />
-            <flux:input wire:model="itemDescription" :label="__('Description')" maxlength="255" />
-            <div class="grid grid-cols-2 gap-4">
-                <flux:input wire:model="itemPrice" :label="__('Price')" icon="currency-euro" inputmode="decimal" placeholder="5,60" />
-                <flux:input wire:model="itemBunPrice" :label="__('Price on a bun')" icon="currency-euro" inputmode="decimal" />
-            </div>
-            <flux:switch wire:model="itemIsVegetarian" :label="__('Vegetarian')" align="left" />
-            <flux:switch wire:model="itemIsNew" :label="__('New')" align="left" />
+    @can(Permission::EditMenu)
+        <flux:modal wire:model.self="showItemModal" flyout class="md:w-120">
+            <form wire:submit="saveItem" class="flex flex-col gap-5">
+                <flux:heading size="lg">{{ $editingItemId ? __('Edit dish') : __('Add dish') }}</flux:heading>
+                <flux:input wire:model="itemName" :label="__('Name')" maxlength="100" />
+                <flux:input wire:model="itemDescription" :label="__('Description')" maxlength="255" />
+                <div class="grid grid-cols-2 gap-4">
+                    <flux:input wire:model="itemPrice" :label="__('Price')" icon="currency-euro" inputmode="decimal" placeholder="5,60" />
+                    <flux:input wire:model="itemBunPrice" :label="__('Price on a bun')" icon="currency-euro" inputmode="decimal" />
+                </div>
+                <flux:switch wire:model="itemIsVegetarian" :label="__('Vegetarian')" align="left" />
+                <flux:switch wire:model="itemIsNew" :label="__('New')" align="left" />
 
-            <flux:switch wire:model="itemAllergensKnown" :label="__('Allergens checked')"
-                :description="__('Only switch this on when the list below is complete. Until then the screen says to ask about allergens.')" align="left" />
-            <div x-show="$wire.itemAllergensKnown" x-cloak>
-                <flux:checkbox.group wire:model="itemAllergens" :label="__('Contains')">
-                    <div class="grid grid-cols-2 gap-x-4 gap-y-2">
-                        @foreach (Allergen::cases() as $allergen)
-                            <flux:checkbox wire:key="allergen-{{ $allergen->value }}" value="{{ $allergen->value }}" :label="$allergen->label()" />
+                <flux:switch wire:model="itemAllergensKnown" :label="__('Allergens checked')"
+                    :description="__('Only switch this on when the list below is complete. Until then the screen says to ask about allergens.')" align="left" />
+                <div x-show="$wire.itemAllergensKnown" x-cloak>
+                    <flux:checkbox.group wire:model="itemAllergens" :label="__('Contains')">
+                        <div class="grid grid-cols-2 gap-x-4 gap-y-2">
+                            @foreach (Allergen::cases() as $allergen)
+                                <flux:checkbox wire:key="allergen-{{ $allergen->value }}" value="{{ $allergen->value }}" :label="$allergen->label()" />
+                            @endforeach
+                        </div>
+                    </flux:checkbox.group>
+                </div>
+
+                <flux:checkbox.group wire:model="itemSectionIds" :label="__('Shown in')">
+                    @foreach ($this->screens as $menuScreen)
+                        @foreach ($menuScreen->sections as $section)
+                            <flux:checkbox wire:key="shown-in-{{ $section->id }}" value="{{ $section->id }}"
+                                :label="$menuScreen->name . ($section->name && $section->name !== $menuScreen->name ? ' – ' . $section->name : ($menuScreen->sections->count() > 1 && !$section->name ? ' – ' . __('Without heading') : ''))" />
                         @endforeach
-                    </div>
-                </flux:checkbox.group>
-            </div>
-
-            <flux:checkbox.group wire:model="itemSectionIds" :label="__('Shown in')">
-                @foreach ($this->screens as $menuScreen)
-                    @foreach ($menuScreen->sections as $section)
-                        <flux:checkbox wire:key="shown-in-{{ $section->id }}" value="{{ $section->id }}"
-                            :label="$menuScreen->name . ($section->name && $section->name !== $menuScreen->name ? ' – ' . $section->name : ($menuScreen->sections->count() > 1 && !$section->name ? ' – ' . __('Without heading') : ''))" />
                     @endforeach
-                @endforeach
-            </flux:checkbox.group>
+                </flux:checkbox.group>
 
-            <div class="flex gap-2">
-                @if ($editingItemId)
-                    <flux:button variant="danger" icon="trash" wire:click="deleteItem"
-                        wire:confirm="{{ __('Delete this dish from every screen? If it has only run out, take it off the menu instead.') }}">{{ __('Delete') }}</flux:button>
-                @endif
-                <flux:spacer />
-                <flux:button type="submit" variant="primary">{{ __('Save') }}</flux:button>
-            </div>
-        </form>
-    </flux:modal>
+                <div class="flex gap-2">
+                    @if ($editingItemId)
+                        <flux:button variant="danger" icon="trash" wire:click="deleteItem"
+                            wire:confirm="{{ __('Delete this dish from every screen? If it has only run out, take it off the menu instead.') }}">{{ __('Delete') }}</flux:button>
+                    @endif
+                    <flux:spacer />
+                    <flux:button type="submit" variant="primary">{{ __('Save') }}</flux:button>
+                </div>
+            </form>
+        </flux:modal>
 
-    <flux:modal wire:model.self="showSectionModal" class="md:w-120">
-        <form wire:submit="saveSection" class="flex flex-col gap-5">
-            <flux:heading size="lg">{{ $editingSectionId ? __('Edit section') : __('Add section') }}</flux:heading>
-            <flux:input wire:model="sectionName" :label="__('Heading')" :description="__('Leave empty to show the dishes without a heading.')" />
-            <flux:input wire:model="sectionNote" :label="__('Text below the dishes')" />
-            <div class="flex gap-2">
-                @if ($editingSectionId)
-                    <flux:button variant="danger" icon="trash" wire:click="deleteSection">{{ __('Delete') }}</flux:button>
-                @endif
-                <flux:spacer />
-                <flux:button type="submit" variant="primary">{{ __('Save') }}</flux:button>
-            </div>
-        </form>
-    </flux:modal>
+        <flux:modal wire:model.self="showSectionModal" class="md:w-120">
+            <form wire:submit="saveSection" class="flex flex-col gap-5">
+                <flux:heading size="lg">{{ $editingSectionId ? __('Edit section') : __('Add section') }}</flux:heading>
+                <flux:input wire:model="sectionName" :label="__('Heading')" :description="__('Leave empty to show the dishes without a heading.')" />
+                <flux:input wire:model="sectionNote" :label="__('Text below the dishes')" />
+                <div class="flex gap-2">
+                    @if ($editingSectionId)
+                        <flux:button variant="danger" icon="trash" wire:click="deleteSection">{{ __('Delete') }}</flux:button>
+                    @endif
+                    <flux:spacer />
+                    <flux:button type="submit" variant="primary">{{ __('Save') }}</flux:button>
+                </div>
+            </form>
+        </flux:modal>
 
-    <flux:modal wire:model.self="showScreenModal" flyout class="md:w-120">
-        <form wire:submit="saveScreen" class="flex flex-col gap-5">
-            <flux:heading size="lg">{{ $editingScreenId ? __('Screen settings') : __('New screen') }}</flux:heading>
-            <flux:input wire:model="screenName" :label="__('Name')" :description="__('Only used on this page.')" />
-            <flux:radio.group wire:model="screenLayout" :label="__('Layout')">
-                <flux:radio value="list" :label="__('List')" :description="__('Dishes with the price on the right')" />
-                <flux:radio value="highlight" :label="__('Highlight')" :description="__('A few dishes in large text')" />
-            </flux:radio.group>
-            <flux:input wire:model="screenTitle" :label="__('Large title')" />
-            <flux:textarea wire:model="screenNotice" :label="__('Bold text at the bottom')" rows="3" />
-            <flux:input wire:model="screenFooter" :label="__('Small text at the bottom')" />
-            <flux:switch wire:model="screenIsInRotation" :label="__('Show in turn with the other screens')" align="left" />
-            <flux:input wire:model="screenDuration" type="number" min="5" max="300" :label="__('Seconds on screen')" />
-            <div class="flex gap-2">
-                @if ($editingScreenId)
-                    <flux:button variant="danger" icon="trash" wire:click="deleteScreen"
-                        wire:confirm="{{ __('Delete this screen? Dishes that are on no other screen are deleted too.') }}">{{ __('Delete') }}</flux:button>
-                @endif
-                <flux:spacer />
-                <flux:button type="submit" variant="primary">{{ __('Save') }}</flux:button>
-            </div>
-        </form>
-    </flux:modal>
+        <flux:modal wire:model.self="showScreenModal" flyout class="md:w-120">
+            <form wire:submit="saveScreen" class="flex flex-col gap-5">
+                <flux:heading size="lg">{{ $editingScreenId ? __('Screen settings') : __('New screen') }}</flux:heading>
+                <flux:input wire:model="screenName" :label="__('Name')" :description="__('Only used on this page.')" />
+                <flux:radio.group wire:model="screenLayout" :label="__('Layout')">
+                    <flux:radio value="list" :label="__('List')" :description="__('Dishes with the price on the right')" />
+                    <flux:radio value="highlight" :label="__('Highlight')" :description="__('A few dishes in large text')" />
+                </flux:radio.group>
+                <flux:input wire:model="screenTitle" :label="__('Large title')" />
+                <flux:textarea wire:model="screenNotice" :label="__('Bold text at the bottom')" rows="3" />
+                <flux:input wire:model="screenFooter" :label="__('Small text at the bottom')" />
+                <flux:switch wire:model="screenIsInRotation" :label="__('Show in turn with the other screens')" align="left" />
+                <flux:input wire:model="screenDuration" type="number" min="5" max="300" :label="__('Seconds on screen')" />
+                <div class="flex gap-2">
+                    @if ($editingScreenId)
+                        <flux:button variant="danger" icon="trash" wire:click="deleteScreen"
+                            wire:confirm="{{ __('Delete this screen? Dishes that are on no other screen are deleted too.') }}">{{ __('Delete') }}</flux:button>
+                    @endif
+                    <flux:spacer />
+                    <flux:button type="submit" variant="primary">{{ __('Save') }}</flux:button>
+                </div>
+            </form>
+        </flux:modal>
+    @endcan
 </div>

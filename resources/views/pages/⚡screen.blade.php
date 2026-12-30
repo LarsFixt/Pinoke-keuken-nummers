@@ -2,6 +2,7 @@
 
 use App\Events\TvStatusUpdated;
 use App\Models\KitchenTicket;
+use App\Permission;
 use App\Services\PiStatus;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
@@ -35,7 +36,7 @@ new class extends Component {
 
     public function reboot()
     {
-        if (auth()->user()->is_super_admin) {
+        if (auth()->user()->can(Permission::RestartDevices)) {
             // Store in cache so the Pi knows the state if it reboots
             Cache::put(PiStatus::KIOSK_TV_STATUS_KEY, 'on');
 
@@ -49,13 +50,17 @@ new class extends Component {
      */
     public function restartBridge(): void
     {
+        if (!auth()->user()->can(Permission::RestartDevices)) {
+            return;
+        }
+
         app(PiStatus::class)->queueBridgeCommand('restart');
         Flux::toast(__('The ticket reader restarts within a minute.'));
     }
 
     public function rebootBridge(): void
     {
-        if (!auth()->user()->is_super_admin) {
+        if (!auth()->user()->can(Permission::RestartDevices)) {
             return;
         }
 
@@ -225,15 +230,14 @@ new class extends Component {
                     {{ __('Screen Off') }}
                 </flux:button>
 
-                <!-- Only visible to Super Admins -->
-                @if (auth()->user()->is_super_admin)
+                @can(Permission::RestartDevices)
                     <flux:separator vertical class="mx-2" />
 
                     <flux:button wire:click="reboot" variant="subtle" icon="arrow-path"
                         wire:confirm="{{ __('Are you sure you want to reboot the kitchen display?') }}">
                         {{ __('Reboot player') }}
                     </flux:button>
-                @endif
+                @endcan
             </div>
         </flux:card>
 
@@ -301,7 +305,7 @@ new class extends Component {
                 </flux:callout>
             @endif
 
-            @if (auth()->user()->is_super_admin)
+            @can(Permission::RestartDevices)
                 <div class="mt-6 flex flex-wrap items-center gap-2">
                     <flux:button wire:click="restartBridge" variant="outline" icon="arrow-path"
                         wire:confirm="{{ __('Restart the ticket reader? Tickets printed during the few seconds it restarts are missed.') }}">
@@ -313,7 +317,7 @@ new class extends Component {
                         {{ __('Reboot Pi') }}
                     </flux:button>
                 </div>
-            @endif
+            @endcan
         </flux:card>
     </div>
 </div>

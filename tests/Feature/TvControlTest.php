@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Events\TvStatusUpdated;
 use App\Models\User;
+use App\Role;
 use App\Services\PiStatus;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Event;
@@ -15,7 +16,7 @@ beforeEach(function (): void {
 
 function tvControlAdmin(bool $superAdmin = false): User
 {
-    return User::factory()->create(['is_admin' => true, 'is_super_admin' => $superAdmin]);
+    return User::factory()->create(['role' => $superAdmin ? Role::SuperAdmin : Role::Admin]);
 }
 
 /**
@@ -88,20 +89,24 @@ test('ignores a screen state other than on or off', function (): void {
 });
 
 test('queues a restart for the ticket reader and shows it is waiting', function (): void {
-    Livewire::actingAs(tvControlAdmin())->test('pages::screen')
+    Livewire::actingAs(tvControlAdmin(superAdmin: true))->test('pages::screen')
         ->call('restartBridge')
         ->assertSee(__('Restart requested, waiting for the Pi…'));
 
     expect(app(PiStatus::class)->pendingBridgeCommand())->toBe('restart');
 });
 
-test('lets only a super admin reboot the ticket reader pi', function (bool $superAdmin, ?string $expected): void {
-    Livewire::actingAs(tvControlAdmin($superAdmin))->test('pages::screen')->call('rebootBridge');
+test('lets only a super admin restart or reboot the ticket reader pi', function (Role $role, string $action, ?string $expected): void {
+    Livewire::actingAs(User::factory()->create(['role' => $role]))->test('pages::screen')->call($action);
 
     expect(app(PiStatus::class)->pendingBridgeCommand())->toBe($expected);
 })->with([
-    'admin' => [false, null],
-    'super admin' => [true, 'reboot'],
+    'kitchen, restart' => [Role::Kitchen, 'restartBridge', null],
+    'kitchen, reboot' => [Role::Kitchen, 'rebootBridge', null],
+    'admin, restart' => [Role::Admin, 'restartBridge', null],
+    'admin, reboot' => [Role::Admin, 'rebootBridge', null],
+    'super admin, restart' => [Role::SuperAdmin, 'restartBridge', 'restart'],
+    'super admin, reboot' => [Role::SuperAdmin, 'rebootBridge', 'reboot'],
 ]);
 
 test('cancels a command the ticket reader has not picked up yet', function (): void {

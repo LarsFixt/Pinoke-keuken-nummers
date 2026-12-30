@@ -20,7 +20,7 @@ test('guests are redirected from sponsors admin page', function (): void {
 });
 
 test('non-super-admin users cannot access sponsors admin page', function (): void {
-    $user = User::factory()->create(['is_super_admin' => false, 'is_admin' => true]);
+    $user = User::factory()->admin()->create();
     $this->actingAs($user);
 
     $response = $this->get(route('sponsors.index'));
@@ -29,7 +29,7 @@ test('non-super-admin users cannot access sponsors admin page', function (): voi
 });
 
 test('super-admin users can access sponsors admin page', function (): void {
-    $user = User::factory()->create(['is_super_admin' => true]);
+    $user = User::factory()->superAdmin()->create();
     $this->actingAs($user);
 
     $response = $this->get(route('sponsors.index'));
@@ -38,7 +38,7 @@ test('super-admin users can access sponsors admin page', function (): void {
 });
 
 test('super-admin can update concurrent sponsor display setting', function (): void {
-    $user = User::factory()->create(['is_super_admin' => true]);
+    $user = User::factory()->superAdmin()->create();
     $this->actingAs($user);
 
     Cache::forget('display.concurrent_sponsors');
@@ -52,7 +52,7 @@ test('super-admin can update concurrent sponsor display setting', function (): v
 });
 
 test('super-admin can create and update sponsor campaigns via livewire form', function (): void {
-    $user = User::factory()->create(['is_super_admin' => true]);
+    $user = User::factory()->superAdmin()->create();
     $this->actingAs($user);
 
     Livewire::test(Form::class)
@@ -90,7 +90,7 @@ test('vertical image is rejected for wedstrijdschema and both screens', function
 
     Storage::fake('public');
 
-    $user = User::factory()->create(['is_super_admin' => true]);
+    $user = User::factory()->superAdmin()->create();
     $this->actingAs($user);
 
     $sponsor = Sponsor::factory()->create();
@@ -111,7 +111,7 @@ test('kitchen target accepts vertical image and stores asset', function (): void
 
     Storage::fake('public');
 
-    $user = User::factory()->create(['is_super_admin' => true]);
+    $user = User::factory()->superAdmin()->create();
     $this->actingAs($user);
 
     $sponsor = Sponsor::factory()->create();
@@ -135,7 +135,7 @@ test('kitchen target accepts vertical image and stores asset', function (): void
 test('asset manager accepts svg uploads', function (): void {
     Storage::fake('public');
 
-    $user = User::factory()->create(['is_super_admin' => true]);
+    $user = User::factory()->superAdmin()->create();
     $this->actingAs($user);
 
     $sponsor = Sponsor::factory()->create();
@@ -166,7 +166,7 @@ SVG;
 });
 
 test('sponsor form validates call to action as a url', function (): void {
-    $user = User::factory()->create(['is_super_admin' => true]);
+    $user = User::factory()->superAdmin()->create();
     $this->actingAs($user);
 
     Livewire::test(Form::class)
@@ -180,7 +180,7 @@ test('sponsor form validates call to action as a url', function (): void {
 });
 
 test('asset settings can be updated', function (): void {
-    $user = User::factory()->create(['is_super_admin' => true]);
+    $user = User::factory()->superAdmin()->create();
     $this->actingAs($user);
 
     $sponsor = Sponsor::factory()->create();

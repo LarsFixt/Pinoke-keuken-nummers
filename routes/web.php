@@ -1,9 +1,8 @@
 <?php
 
 use App\Http\Controllers\MenuDisplayController;
-use App\Http\Middleware\IsAdmin;
-use App\Http\Middleware\IsSuperAdmin;
 use App\Livewire\Admin\Sponsors\Index as SponsorsIndex;
+use App\Permission;
 use Illuminate\Support\Facades\Route;
 
 Route::livewire('/', 'pages::display')->name('home');
@@ -22,19 +21,16 @@ Route::withoutMiddleware('web')
 //     ->middleware(['auth', 'verified'])
 //     ->name('dashboard');
 
-// The kitchen protected screen
-Route::middleware(['auth', 'verified', IsAdmin::class])->group(function () {
-    Route::livewire('dashboard', 'pages::kitchen')->name('dashboard');
-    Route::livewire('menu-management', 'pages::menu-management')->name('menu-management');
-    Route::livewire('messages', 'pages::messages')->name('messages');
-    Route::livewire('feedback', 'pages::feedback')->name('feedback');
-    Route::livewire('orders', 'pages::orders')->name('orders');
-    Route::livewire('tv-control', 'pages::screen')->name('tv-control');
-});
-
-Route::middleware(['auth', 'verified', IsSuperAdmin::class])->group(function () {
-    Route::livewire('users', 'pages::users')->name('users');
-    Route::livewire('sponsors', SponsorsIndex::class)->name('sponsors.index');
+// The protected screens. Which role may open which screen is decided in App\Role.
+Route::middleware(['auth', 'verified'])->group(function () {
+    Route::livewire('dashboard', 'pages::kitchen')->can(Permission::ManageKitchenOrders)->name('dashboard');
+    Route::livewire('menu-management', 'pages::menu-management')->can(Permission::ChangeMenuAvailability)->name('menu-management');
+    Route::livewire('messages', 'pages::messages')->can(Permission::ManageMessages)->name('messages');
+    Route::livewire('feedback', 'pages::feedback')->can(Permission::ViewFeedback)->name('feedback');
+    Route::livewire('orders', 'pages::orders')->can(Permission::ViewOrderHistory)->name('orders');
+    Route::livewire('tv-control', 'pages::screen')->can(Permission::ControlTv)->name('tv-control');
+    Route::livewire('users', 'pages::users')->can(Permission::ManageUsers)->name('users');
+    Route::livewire('sponsors', SponsorsIndex::class)->can(Permission::ManageSponsors)->name('sponsors.index');
 });
 
 require __DIR__.'/settings.php';

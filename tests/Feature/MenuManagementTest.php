@@ -12,7 +12,7 @@ use Livewire\Livewire;
 
 function actingAsMenuAdmin(): void
 {
-    test()->actingAs(User::factory()->create(['is_admin' => true]));
+    test()->actingAs(User::factory()->admin()->create());
 }
 
 test('guests are sent to the login page', function (): void {
@@ -20,7 +20,7 @@ test('guests are sent to the login page', function (): void {
 });
 
 test('users who are not an admin cannot manage the menu', function (): void {
-    $this->actingAs(User::factory()->create(['is_admin' => false, 'is_super_admin' => false]));
+    $this->actingAs(User::factory()->create());
 
     $this->get(route('menu-management'))->assertForbidden();
 });
