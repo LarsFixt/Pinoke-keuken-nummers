@@ -22,6 +22,10 @@
                 wire:navigate>
                 {{ __('Orders') }}
             </flux:sidebar.item>
+            <flux:sidebar.item icon="book-open" :href="route('menu-management')"
+                :current="request()->routeIs('menu-management')" wire:navigate>
+                {{ __('Menu') }}
+            </flux:sidebar.item>
             <flux:sidebar.item icon="tv" :href="route('tv-control')" :current="request()->routeIs('tv-control')"
                 wire:navigate>
                 {{ __('TV Control') }}
