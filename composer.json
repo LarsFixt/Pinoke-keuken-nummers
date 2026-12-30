@@ -13,15 +13,17 @@
         "intervention/image": "^4.4.4",
         "laravel-notification-channels/webpush": "^13.0.1",
         "laravel/fortify": "^1.45",
-        "laravel/framework": "^13.50",
+        "laravel/framework": "^13.49,!=13.50.0",
         "laravel/reverb": "^1.15",
         "laravel/tinker": "^3.2",
+        "livewire/blaze": "^1.0.21",
         "livewire/flux": "^2.22",
         "livewire/flux-pro": "^2.22",
         "livewire/livewire": "^4.4.14"
     },
     "require-dev": {
         "fakerphp/faker": "^1.24.1",
+        "larastan/larastan": "^3.16",
         "laravel/boost": "^2.11.2",
         "laravel/pail": "^1.3.0",
         "laravel/pint": "^1.33",
@@ -62,6 +64,9 @@
         "lint:check": [
             "pint --parallel --test"
         ],
+        "types:check": [
+            "phpstan analyse --memory-limit=1G"
+        ],
         "ci:check": [
             "Composer\\Config::disableProcessTimeout",
             "@test"
@@ -69,6 +74,7 @@
         "test": [
             "@php artisan config:clear --ansi",
             "@lint:check",
+            "@types:check",
             "@php artisan test"
         ],
         "post-autoload-dump": [

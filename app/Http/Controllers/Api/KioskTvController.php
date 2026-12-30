@@ -14,7 +14,7 @@ class KioskTvController extends Controller
     /**
      * Called by the Raspberry Pi ONCE on boot to get initial state.
      */
-    public function getStatus(Request $request)
+    public function getStatus(Request $request): JsonResponse
     {
         return response()->json([
             'status' => Cache::get(PiStatus::KIOSK_TV_STATUS_KEY, 'on'),
@@ -44,7 +44,7 @@ class KioskTvController extends Controller
     /**
      * API Fallback (Optional, since the Volt component handles this natively now).
      */
-    public function setStatus(Request $request)
+    public function setStatus(Request $request): JsonResponse
     {
         $request->validate(['status' => 'required|in:on,off']);
 

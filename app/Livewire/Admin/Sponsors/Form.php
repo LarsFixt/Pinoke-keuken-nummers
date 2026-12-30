@@ -7,6 +7,7 @@ namespace App\Livewire\Admin\Sponsors;
 use App\Models\Sponsor;
 use Carbon\CarbonImmutable;
 use Flux\Flux;
+use Illuminate\Contracts\View\View;
 use Livewire\Component;
 
 class Form extends Component
@@ -100,7 +101,7 @@ class Form extends Component
         return $trimmed === '' ? null : $trimmed;
     }
 
-    public function render()
+    public function render(): View
     {
         return view('livewire.admin.sponsors.form');
     }

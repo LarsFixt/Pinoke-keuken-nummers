@@ -10,7 +10,11 @@ use Illuminate\Database\Eloquent\Casts\AsEnumCollection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Support\Collection;
 
+/**
+ * @property Collection<int, Allergen>|null $allergens
+ */
 class MenuItem extends Model
 {
     /** @use HasFactory<MenuItemFactory> */

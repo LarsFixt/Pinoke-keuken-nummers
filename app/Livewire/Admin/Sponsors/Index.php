@@ -6,6 +6,8 @@ namespace App\Livewire\Admin\Sponsors;
 
 use App\Models\Sponsor;
 use Flux\Flux;
+use Illuminate\Contracts\View\View;
+use Illuminate\Database\Eloquent\Collection;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\On;
@@ -35,8 +37,11 @@ class Index extends Component
         );
     }
 
+    /**
+     * @return Collection<int, Sponsor>
+     */
     #[Computed]
-    public function sponsors()
+    public function sponsors(): Collection
     {
         return Sponsor::query()
             ->withCount('adAssets')
@@ -114,7 +119,7 @@ class Index extends Component
         unset($this->sponsors);
     }
 
-    public function render()
+    public function render(): View
     {
         return view('livewire.admin.sponsors.index');
     }

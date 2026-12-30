@@ -37,6 +37,8 @@ class Feedback extends Model
 
     /**
      * Get the order the feedback is about.
+     *
+     * @return BelongsTo<Order, covariant $this>
      */
     public function order(): BelongsTo
     {

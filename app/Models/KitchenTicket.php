@@ -13,6 +13,9 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * A kitchen ticket captured from the POS printer by the ticket bridge Pi.
+ *
+ * @property list<array{qty: int, name: string, notes: list<string>, qty_uncertain?: true}> $items
+ * @property list<string> $warnings
  */
 class KitchenTicket extends Model
 {

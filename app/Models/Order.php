@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Notifications\Notifiable;
+use Minishlink\WebPush\ContentEncoding;
 
 class Order extends Model
 {
@@ -132,6 +133,8 @@ class Order extends Model
 
     /**
      * Get the kitchen tickets printed for this order.
+     *
+     * @return HasMany<KitchenTicket, covariant $this>
      */
     public function kitchenTickets(): HasMany
     {
@@ -140,6 +143,8 @@ class Order extends Model
 
     /**
      * Get the feedback guests gave once this order was ready.
+     *
+     * @return HasMany<Feedback, covariant $this>
      */
     public function feedback(): HasMany
     {
@@ -148,6 +153,8 @@ class Order extends Model
 
     /**
      * Get the items from all tickets printed for this order.
+     *
+     * @return HasMany<OrderItem, covariant $this>
      */
     public function items(): HasMany
     {
@@ -164,10 +171,12 @@ class Order extends Model
 
     /**
      * Scope a query to only include ready orders.
+     *
+     * @param  Builder<Order>  $query
      */
-    public function scopeReady($query)
+    public function scopeReady(Builder $query): void
     {
-        return $query->where('status', OrderStatus::Ready);
+        $query->where('status', OrderStatus::Ready);
     }
 
     /**
@@ -180,10 +189,12 @@ class Order extends Model
 
     /**
      * Get all of the subscriptions.
+     *
+     * @return HasMany<PushSubscription, covariant $this>
      */
     public function pushSubscriptions(): HasMany
     {
-        return $this->hasMany(config('webpush.model'), 'order_id');
+        return $this->hasMany(PushSubscription::class);
     }
 
     /**
@@ -191,12 +202,14 @@ class Order extends Model
      */
     public function updatePushSubscription(string $endpoint, ?string $key = null, ?string $token = null, ?string $contentEncoding = null): PushSubscription
     {
-        $subscription = app(config('webpush.model'))->findByEndpoint($endpoint);
+        // An encoding this server does not know is stored as null, which sends with the default.
+        $encoding = ContentEncoding::tryFrom((string) $contentEncoding);
+        $subscription = PushSubscription::findByEndpoint($endpoint);
 
         if ($subscription && $this->ownsPushSubscription($subscription)) {
             $subscription->public_key = $key;
             $subscription->auth_token = $token;
-            $subscription->content_encoding = $contentEncoding;
+            $subscription->content_encoding = $encoding;
             $subscription->save();
 
             return $subscription;
@@ -210,7 +223,7 @@ class Order extends Model
             'endpoint' => $endpoint,
             'public_key' => $key,
             'auth_token' => $token,
-            'content_encoding' => $contentEncoding,
+            'content_encoding' => $encoding,
         ]);
     }
 
@@ -232,6 +245,8 @@ class Order extends Model
 
     /**
      * Get all of the subscriptions for WebPush notifications.
+     *
+     * @return Collection<int, PushSubscription>
      */
     public function routeNotificationForWebPush(): Collection
     {
